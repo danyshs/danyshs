@@ -22,7 +22,7 @@ AI engineer and former data scientist. I like making models run well on small, l
 
 ## Competitions
 - **2nd Place**, MIREX 2025 Symbolic Piano Continuation
-- **2nd Place Overall**, **1st Place Oracle Challenge**, **1st Place Pliops Challenge**, DeveloperWeek 2025
+- **Winner, Oracle Challenge** and **Winner, Pliops Challenge #2**, DeveloperWeek 2025 ([Caregiver](https://devpost.com/software/caregiver-ucdwz6))
 - **2nd Place**, AppCon 2019 (Telenor Microfinance Bank)
 - **Finalist**, IBA Data Science Hackathon 2019 (Inqline)
 - **Finalist**, Speed Programming, ProCom 2019 (FAST University)
