@@ -49,7 +49,11 @@ Currently curious about: **local-only inference**, **driver archaeology on Power
 
 - **2nd Place**, AppCon 2019 (Telenor Microfinance Bank)
 - **2nd Place**, International Fishackathon 2018 (Hackernest)
-- **1st Place**, Pseudocode & Logic Building (`Habib Code.Play() 2.0 / 3.0`) · **2nd Place**, Process Hackathon (`ProCom 2019`) · **Finalist**, Speed Programming (`ProCom 2019`) & IBA Data Science Hackathon (`2019`) · **2nd Place**, Speed Programming (`CodeFest 2017`)
+- **1st Place**, Pseudocode & Logic Building (`Habib Code.Play() 2.0 / 3.0`) 
+- **2nd Place**, Process Hackathon (`ProCom 2019`) 
+- **Finalist**, Speed Programming (`ProCom 2019`) 
+- **Finalist**, IBA Data Science Hackathon (`2019`) 
+- **2nd Place**, Speed Programming (`CodeFest 2017`)
 
 </details>
 
