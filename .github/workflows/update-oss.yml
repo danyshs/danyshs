@@ -1,0 +1,37 @@
+name: update-oss
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-oss
+  cancel-in-progress: true
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Refresh upstream OSS ledger
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/update_oss.py
+      - name: Commit changes if any
+        run: |
+          if git diff --quiet -- README.md assets/ drops.json; then
+            echo "no changes"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md assets/oss-dark.svg assets/oss-light.svg drops.json
+          git commit -m "oss: refresh upstream ledger"
+          git push
