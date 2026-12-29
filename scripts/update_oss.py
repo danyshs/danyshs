@@ -38,6 +38,9 @@ KNOWN_BOT_LOGINS = frozenset(
     {"vercel", "dependabot", "github-actions", "codecov", "renovate", "mergify"}
 )
 
+# Effectively co-owned repos excluded from upstream totals and logged in drops.json.
+EXEMPT_REPOS = frozenset({"golemh/openmanic"})
+
 PRS_QUERY = """
 query($login: String!, $cursor: String) {
   user(login: $login) {
@@ -203,8 +206,7 @@ class OssSummary:
     open_count: int
     declined_count: int
     dropped_count: int
-    resolved_count: int
-    merge_rate_pct: int
+    total_prs: int
     external_repos_total: int
     external_repos_merged: int
     open_repos_count: int
@@ -503,6 +505,22 @@ def classify_oss(
         url = str(pr.get("url") or "")
         state = str(pr.get("state") or "")
         created_at = str(pr.get("createdAt") or "")
+        if repo_name.lower() in EXEMPT_REPOS:
+            closed_at = str(pr.get("closedAt") or pr.get("mergedAt") or "")
+            drops.append(
+                {
+                    "repo": repo_name,
+                    "number": number,
+                    "url": url,
+                    "title": title,
+                    "state": state,
+                    "created_at": created_at,
+                    "closed_at": closed_at,
+                    "closed_by": _last_closed_by(pr) or "",
+                    "reason": "exempt_co_owned_repo",
+                }
+            )
+            continue
         created_dt = _parse_iso(created_at)
 
         if state == "MERGED":
@@ -621,6 +639,8 @@ def classify_oss(
         repo = issue.get("repository") or {}
         if not _is_public_external(repo, login_lower):
             continue
+        if str(repo["nameWithOwner"]).lower() in EXEMPT_REPOS:
+            continue
         issues.append(
             IssueRecord(
                 repo=str(repo["nameWithOwner"]),
@@ -642,10 +662,7 @@ def classify_oss(
     )
     issues.sort(key=lambda i: (i.created_at, i.repo, i.number), reverse=True)
 
-    resolved_count = len(merged) + len(declined)
-    merge_rate_pct = (
-        round(100 * len(merged) / resolved_count) if resolved_count > 0 else 0
-    )
+    total_prs = len(merged) + len(open_prs) + len(declined)
     repos_merged = {p.repo for p in merged}
     repos_open = {p.repo for p in open_prs}
     repos_total = repos_merged | repos_open | {p.repo for p in declined}
@@ -658,8 +675,7 @@ def classify_oss(
         open_count=len(open_prs),
         declined_count=len(declined),
         dropped_count=len(drops),
-        resolved_count=resolved_count,
-        merge_rate_pct=merge_rate_pct,
+        total_prs=total_prs,
         external_repos_total=len(repos_total),
         external_repos_merged=len(repos_merged),
         open_repos_count=len(repos_open),
@@ -714,7 +730,7 @@ def render_svg(summary: OssSummary, theme: str, updated_date: str) -> str:
         if w <= 0:
             continue
         bar_rects.append(
-            f'<rect x="{cur_x}" y="56" width="{w}" height="10" fill="{color}"/>'
+            f'<rect x="{cur_x}" y="68" width="{w}" height="10" fill="{color}"/>'
         )
         cur_x += w
     bars_xml = "\n    ".join(bar_rects)
@@ -731,14 +747,21 @@ def render_svg(summary: OssSummary, theme: str, updated_date: str) -> str:
 
     has_cp = summary.cherry_picked_count > 0
     landed_noun = "landed" if has_cp else "merged"
+    pr_noun = "PR" if summary.total_prs == 1 else "PRs"
+    repo_noun = "repo" if summary.external_repos_total == 1 else "repos"
+    bar_caption = (
+        f"{summary.total_prs} upstream {pr_noun} across "
+        f"{summary.external_repos_total} {repo_noun}"
+    )
+
     left_rows = [
         (
-            "Maintainer accept rate",
-            f"{summary.merged_count}/{summary.resolved_count} ({summary.merge_rate_pct}%)",
+            "Landed / opened PRs",
+            f"{summary.merged_count} / {summary.total_prs}",
         ),
         (
-            "External repos touched",
-            f"{summary.external_repos_total} ({summary.external_repos_merged} {landed_noun})",
+            "External repos",
+            f"{summary.external_repos_total} touched ({summary.external_repos_merged} {landed_noun})",
         ),
         (
             f"Median time to {'land' if has_cp else 'merge'}",
@@ -758,14 +781,14 @@ def render_svg(summary: OssSummary, theme: str, updated_date: str) -> str:
     mono = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
 
     rows_xml_parts: list[str] = []
-    for y, (label, value) in zip((126, 150, 174), left_rows):
+    for y, (label, value) in zip((136, 160, 184), left_rows):
         rows_xml_parts.append(
             f'<text x="24" y="{y}" font-family="{sans}" font-size="13" fill="{c["muted"]}">{xml_escape(label)}</text>'
         )
         rows_xml_parts.append(
             f'<text x="396" y="{y}" text-anchor="end" font-family="{mono}" font-size="13" font-weight="600" fill="{c["text"]}">{xml_escape(value)}</text>'
         )
-    for y, (label, value) in zip((126, 150, 174), right_rows):
+    for y, (label, value) in zip((136, 160, 184), right_rows):
         rows_xml_parts.append(
             f'<text x="444" y="{y}" font-family="{sans}" font-size="13" fill="{c["muted"]}">{xml_escape(label)}</text>'
         )
@@ -774,50 +797,44 @@ def render_svg(summary: OssSummary, theme: str, updated_date: str) -> str:
         )
     rows_xml = "\n  ".join(rows_xml_parts)
 
-    drop_noun = "self-close" if summary.dropped_count == 1 else "self-closes"
     footer_parts = ["Source: GitHub GraphQL (public)"]
     if has_cp:
         footer_parts.append(f"{summary.cherry_picked_count} cherry-picked on main")
-        footer_parts.append(
-            f"{summary.dropped_count} pre-review {drop_noun} in drops.json"
-        )
-    else:
-        footer_parts.append(
-            f"{summary.dropped_count} pre-review {drop_noun} logged in drops.json"
-        )
+    footer_parts.append(f"{summary.dropped_count} excluded (drops.json)")
     footer = " · ".join(footer_parts)
 
-    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="840" height="218" viewBox="0 0 840 218" role="img" aria-label="Upstream OSS summary for {xml_escape(LOGIN)}">
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="840" height="228" viewBox="0 0 840 228" role="img" aria-label="Upstream PR summary for {xml_escape(LOGIN)}">
   <defs>
     <clipPath id="card-clip">
-      <rect x="0.5" y="0.5" width="839" height="217" rx="8"/>
+      <rect x="0.5" y="0.5" width="839" height="227" rx="8"/>
     </clipPath>
     <clipPath id="bar-clip">
-      <rect x="24" y="56" width="{BAR_WIDTH_PX}" height="10" rx="5"/>
+      <rect x="24" y="68" width="{BAR_WIDTH_PX}" height="10" rx="5"/>
     </clipPath>
   </defs>
-  <rect x="0.5" y="0.5" width="839" height="217" rx="8" fill="{c["bg"]}"/>
+  <rect x="0.5" y="0.5" width="839" height="227" rx="8" fill="{c["bg"]}"/>
   <g clip-path="url(#card-clip)">
     <rect x="0" y="0" width="840" height="40" fill="{c["header_bg"]}"/>
     <line x1="0" y1="40" x2="840" y2="40" stroke="{c["border"]}" stroke-width="1"/>
   </g>
-  <rect x="0.5" y="0.5" width="839" height="217" rx="8" fill="none" stroke="{c["border"]}" stroke-width="1"/>
-  <text x="24" y="25" font-family="{mono}" font-size="13" font-weight="600" fill="{c["text"]}">{xml_escape(LOGIN)} / upstream oss</text>
+  <rect x="0.5" y="0.5" width="839" height="227" rx="8" fill="none" stroke="{c["border"]}" stroke-width="1"/>
+  <text x="24" y="25" font-family="{mono}" font-size="13" font-weight="600" fill="{c["text"]}">{xml_escape(LOGIN)} / upstream prs</text>
   <text x="816" y="25" text-anchor="end" font-family="{mono}" font-size="12" fill="{c["muted"]}">{xml_escape(f"updated {updated_date} UTC")}</text>
-  <rect x="24" y="56" width="{BAR_WIDTH_PX}" height="10" rx="5" fill="{c["track"]}"/>
+  <text x="24" y="58" font-family="{sans}" font-size="12" font-weight="600" fill="{c["text"]}">{xml_escape(bar_caption)}</text>
+  <rect x="24" y="68" width="{BAR_WIDTH_PX}" height="10" rx="5" fill="{c["track"]}"/>
   <g clip-path="url(#bar-clip)">
     {bars_xml}
   </g>
-  <circle cx="28" cy="80" r="4" fill="{c["green"]}"/>
-  <text x="38" y="84" font-family="{sans}" font-size="12" fill="{c["text"]}">{xml_escape(f"{summary.merged_count} {landed_noun}")}</text>
-  <circle cx="154" cy="80" r="4" fill="{c["amber"]}"/>
-  <text x="164" y="84" font-family="{sans}" font-size="12" fill="{c["text"]}">{xml_escape(f"{summary.open_count} open")}</text>
-  <circle cx="260" cy="80" r="4" fill="{c["red"]}"/>
-  <text x="270" y="84" font-family="{sans}" font-size="12" fill="{c["text"]}">{xml_escape(f"{summary.declined_count} closed by maintainer")}</text>
-  <line x1="24" y1="98" x2="816" y2="98" stroke="{c["divider"]}" stroke-width="1"/>
-  <line x1="420" y1="110" x2="420" y2="180" stroke="{c["divider"]}" stroke-width="1"/>
+  <circle cx="28" cy="92" r="4" fill="{c["green"]}"/>
+  <text x="38" y="96" font-family="{sans}" font-size="12" fill="{c["text"]}">{xml_escape(f"{summary.merged_count} {landed_noun}")}</text>
+  <circle cx="154" cy="92" r="4" fill="{c["amber"]}"/>
+  <text x="164" y="96" font-family="{sans}" font-size="12" fill="{c["text"]}">{xml_escape(f"{summary.open_count} open")}</text>
+  <circle cx="260" cy="92" r="4" fill="{c["red"]}"/>
+  <text x="270" y="96" font-family="{sans}" font-size="12" fill="{c["text"]}">{xml_escape(f"{summary.declined_count} closed by maintainer")}</text>
+  <line x1="24" y1="110" x2="816" y2="110" stroke="{c["divider"]}" stroke-width="1"/>
+  <line x1="420" y1="122" x2="420" y2="190" stroke="{c["divider"]}" stroke-width="1"/>
   {rows_xml}
-  <text x="24" y="203" font-family="{sans}" font-size="11" fill="{c["muted"]}">{xml_escape(footer)}</text>
+  <text x="24" y="213" font-family="{sans}" font-size="11" fill="{c["muted"]}">{xml_escape(footer)}</text>
 </svg>
 """
     ET.fromstring(svg)
@@ -924,7 +941,6 @@ def render_markdown(data: ClassifiedOss) -> str:
             ]
         )
 
-    drop_noun = "self-close" if s.dropped_count == 1 else "self-closes"
     cp_note = f" ({s.cherry_picked_count} cherry-picked)" if has_cp else ""
     lines.extend(
         [
@@ -933,8 +949,8 @@ def render_markdown(data: ClassifiedOss) -> str:
             (
                 f"<summary>Full upstream ledger: {s.merged_count} {landed_word}{cp_note}, "
                 f"{s.open_count} open, {s.declined_count} closed by maintainer, "
-                f"{s.issues_total} external issues ({s.dropped_count} pre-review "
-                f"{drop_noun} in drops.json)</summary>"
+                f"{s.issues_total} external issues ({s.dropped_count} excluded "
+                f"in drops.json)</summary>"
             ),
             "",
             f"#### {landed_title} PRs by repo ({s.merged_count})",
@@ -991,7 +1007,7 @@ def render_markdown(data: ClassifiedOss) -> str:
         [
             "",
             (
-                "Pre-review self-closes excluded from declined count: "
+                "Excluded items (co-owned repos and pre-review self-closes): "
                 f"[{s.dropped_count} logged in drops.json](drops.json)."
             ),
             "",
@@ -1040,6 +1056,8 @@ def main() -> int:
         for pr in raw_prs
         if pr.get("state") == "CLOSED"
         and _is_public_external(pr.get("repository") or {}, login_lower)
+        and str((pr.get("repository") or {})["nameWithOwner"]).lower()
+        not in EXEMPT_REPOS
         and _is_declined_candidate(pr, login_lower)
     ]
     repo_commits: dict[str, list[dict[str, Any]]] = {}

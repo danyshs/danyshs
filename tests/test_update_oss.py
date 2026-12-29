@@ -193,8 +193,7 @@ class UpdateOssTests(unittest.TestCase):
         self.assertEqual(s.open_count, 1)
         self.assertEqual(s.declined_count, 2)
         self.assertEqual(s.dropped_count, 2)
-        self.assertEqual(s.resolved_count, 3)
-        self.assertEqual(s.merge_rate_pct, 33)
+        self.assertEqual(s.total_prs, 4)
         self.assertEqual(s.external_repos_total, 3)
         self.assertEqual(s.external_repos_merged, 1)
         self.assertEqual(s.open_repos_count, 1)
@@ -217,8 +216,7 @@ class UpdateOssTests(unittest.TestCase):
     def test_empty_state_and_svg_escaping(self) -> None:
         now = datetime(2026, 12, 29, 0, 0, tzinfo=timezone.utc)
         res = update_oss.classify_oss([], [], "danyshs", now)
-        self.assertEqual(res.summary.resolved_count, 0)
-        self.assertEqual(res.summary.merge_rate_pct, 0)
+        self.assertEqual(res.summary.total_prs, 0)
         self.assertEqual(res.summary.median_merge_label, "none")
 
         for theme in ("dark", "light"):
@@ -226,14 +224,14 @@ class UpdateOssTests(unittest.TestCase):
             ET.fromstring(svg)
             self.assertNotIn("\u2014", svg)
             self.assertNotIn("LOC", svg)
+            self.assertNotIn("%", svg)
 
         special = update_oss.OssSummary(
             merged_count=5,
             open_count=2,
             declined_count=1,
             dropped_count=1,
-            resolved_count=6,
-            merge_rate_pct=83,
+            total_prs=8,
             external_repos_total=4,
             external_repos_merged=3,
             open_repos_count=2,
@@ -249,7 +247,11 @@ class UpdateOssTests(unittest.TestCase):
             ET.fromstring(svg)
             self.assertIn("a&amp;b&lt;c&gt;#99", svg)
             self.assertIn("1 (x&gt;y#1)", svg)
-            self.assertIn("1 pre-review self-close logged", svg)
+            self.assertIn("8 upstream PRs across 4 repos", svg)
+            self.assertIn("Landed / opened PRs", svg)
+            self.assertIn("5 / 8", svg)
+            self.assertIn("1 excluded (drops.json)", svg)
+            self.assertNotIn("%", svg)
 
     def test_segment_widths_keep_nonzero_visible_and_exact_sum(self) -> None:
         widths = update_oss._segment_widths([200, 10, 1], 792, 6)
@@ -376,8 +378,7 @@ class UpdateOssTests(unittest.TestCase):
         self.assertEqual(s.merged_count, 2)
         self.assertEqual(s.cherry_picked_count, 1)
         self.assertEqual(s.declined_count, 2)
-        self.assertEqual(s.resolved_count, 4)
-        self.assertEqual(s.merge_rate_pct, 50)
+        self.assertEqual(s.total_prs, 4)
         self.assertEqual(res.merged[0].number, 73)
         self.assertEqual(res.merged[0].cherry_picked_sha, "1e47fed")
         self.assertEqual([p.number for p in res.declined], [2493, 71])
@@ -395,6 +396,68 @@ class UpdateOssTests(unittest.TestCase):
             ET.fromstring(svg)
             self.assertIn("1 cherry-picked on main", svg)
             self.assertIn("2 landed", svg)
+            self.assertIn("4 upstream PRs across 2 repos", svg)
+            self.assertNotIn("%", svg)
+
+    def test_exempt_co_owned_repo_logged_in_drops(self) -> None:
+        now = datetime(2026, 12, 29, 3, 0, tzinfo=timezone.utc)
+        raw_prs = [
+            _make_pr(
+                "Golemh",
+                "OpenManic",
+                6,
+                "MERGED",
+                "2026-12-01T00:00:00Z",
+                merged_at="2026-12-01T15:00:00Z",
+                title="ci: fmt, clippy and tests",
+            ),
+            _make_pr(
+                "Golemh",
+                "OpenManic",
+                7,
+                "OPEN",
+                "2026-12-15T00:00:00Z",
+                title="fix: ask for consent",
+            ),
+            _make_pr(
+                "other",
+                "repo",
+                9,
+                "CLOSED",
+                "2026-12-01T00:00:00Z",
+                closed_at="2026-12-01T02:00:00Z",
+                closed_by="danyshs",
+                title="Self-closed pre-review",
+            ),
+            _make_pr(
+                "acme",
+                "lib",
+                1,
+                "MERGED",
+                "2026-12-10T00:00:00Z",
+                merged_at="2026-12-11T00:00:00Z",
+                title="Real upstream fix",
+            ),
+        ]
+        raw_issues = [
+            _make_issue("Golemh", "OpenManic", 20, "OPEN", "2026-12-10T00:00:00Z"),
+            _make_issue("acme", "lib", 21, "OPEN", "2026-12-11T00:00:00Z"),
+        ]
+        res = update_oss.classify_oss(raw_prs, raw_issues, "danyshs", now)
+        s = res.summary
+        self.assertEqual(s.merged_count, 1)
+        self.assertEqual(s.open_count, 0)
+        self.assertEqual(s.total_prs, 1)
+        self.assertEqual(s.external_repos_total, 1)
+        self.assertEqual(s.issues_total, 1)
+        self.assertEqual(s.dropped_count, 3)
+
+        drops_obj = json.loads(update_oss.build_drops_payload(res.drops, "2026-12-29"))
+        self.assertEqual(
+            drops_obj["summary_by_reason"],
+            {"exempt_co_owned_repo": 2, "pre_review_self_close": 1},
+        )
+        self.assertNotIn("OpenManic", update_oss.render_markdown(res))
 
 
 if __name__ == "__main__":

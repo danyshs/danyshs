@@ -17,7 +17,7 @@ Systems and AI engineer in Kitchener, ON. I work on local model inference, Andro
 <tr>
 <td valign="top" width="50%">
 
-#### Latest landed (21 across 8 repos)
+#### Latest landed (16 across 7 repos)
 
 - [**ashmerra/wehavephones#73**](https://github.com/ashmerra/wehavephones/pull/73): gpu_image: release AHardwareBuffer ref on createImageKHR success ([cherry-picked `1e47fed`](https://github.com/ashmerra/wehavephones/commit/1e47fed746870071be399f62d7d200a63af22e59), 2026-12-29)
 - [**brunodev85/winlator-app#148**](https://github.com/brunodev85/winlator-app/pull/148): input: fix controller profile stick motion and analog triggers (2026-12-28)
@@ -29,7 +29,7 @@ Systems and AI engineer in Kitchener, ON. I work on local model inference, Andro
 </td>
 <td valign="top" width="50%">
 
-#### Open / waiting (14 across 9 repos)
+#### Open / waiting (13 across 8 repos)
 
 - [**StevenMXZ/Winlator-Ludashi#845**](https://github.com/StevenMXZ/Winlator-Ludashi/pull/845) (0d): vulkan: release JNI refs, UTF strings, and handles in GPU probes
 - [**StevenMXZ/Winlator-Ludashi#844**](https://github.com/StevenMXZ/Winlator-Ludashi/pull/844) (0d): input: route mapped controller motion events to InputControls...
@@ -45,9 +45,9 @@ Systems and AI engineer in Kitchener, ON. I work on local model inference, Andro
 **Closed by maintainer (1):** [nikitabobko/AeroSpace#2493](https://github.com/nikitabobko/AeroSpace/pull/2493): Detect on-disk updates and offer menu bar restart (closed by @nikitabobko, 2026-12-24)
 
 <details>
-<summary>Full upstream ledger: 21 landed (1 cherry-picked), 14 open, 1 closed by maintainer, 4 external issues (2 pre-review self-closes in drops.json)</summary>
+<summary>Full upstream ledger: 16 landed (1 cherry-picked), 13 open, 1 closed by maintainer, 4 external issues (8 excluded in drops.json)</summary>
 
-#### Landed PRs by repo (21)
+#### Landed PRs by repo (16)
 
 - **[brunodev85/winlator-app](https://github.com/brunodev85/winlator-app)** (7)
   - [#148](https://github.com/brunodev85/winlator-app/pull/148): input: fix controller profile stick motion and analog triggers (2026-12-28)
@@ -57,12 +57,6 @@ Systems and AI engineer in Kitchener, ON. I work on local model inference, Andro
   - [#136](https://github.com/brunodev85/winlator-app/pull/136): vortek: split exposedDeviceExtensions on ':' to match VortekConfigDialog (2026-12-22)
   - [#109](https://github.com/brunodev85/winlator-app/pull/109): app: Updates no longer overwrite selected Box64 version (2026-12-11)
   - [#115](https://github.com/brunodev85/winlator-app/pull/115): input: captured mouse no longer drops batched samples; acceleration opt-in (2026-12-11)
-- **[Golemh/OpenManic](https://github.com/Golemh/OpenManic)** (5)
-  - [#6](https://github.com/Golemh/OpenManic/pull/6): ci: fmt, clippy and tests on every push (2026-12-01)
-  - [#5](https://github.com/Golemh/OpenManic/pull/5): [Refactor] Splitting composition.rs into day.rs (2026-11-23)
-  - [#4](https://github.com/Golemh/OpenManic/pull/4): Lift button handling out of nested egui closures (2026-11-22)
-  - [#3](https://github.com/Golemh/OpenManic/pull/3): Rewrite README and license under GPL-3.0-only (2026-11-22)
-  - [#2](https://github.com/Golemh/OpenManic/pull/2): Clear host-specific clippy warnings and the non-Windows test build (2026-11-22)
 - **[AngelKrak/adb-qc](https://github.com/AngelKrak/adb-qc)** (3)
   - [#14](https://github.com/AngelKrak/adb-qc/pull/14): [Minor] - Fixes inconsistency where adb discovery on macOS works from 10:00 to 24:00, but not from 00:00 to 10:00 (2026-12-11)
   - [#11](https://github.com/AngelKrak/adb-qc/pull/11): Prefer the phone's Tailscale address when it is a tailnet peer (2026-12-09)
@@ -79,13 +73,12 @@ Systems and AI engineer in Kitchener, ON. I work on local model inference, Andro
 - **[gennaro-tedesco/zathuraconf](https://github.com/gennaro-tedesco/zathuraconf)** (1)
   - [#11](https://github.com/gennaro-tedesco/zathuraconf/pull/11): Added trivial note for slight hiccup one may face if new to go packages (2025-07-30)
 
-#### All open PRs (14)
+#### All open PRs (13)
 
 - [kawre/leetcode.nvim#237](https://github.com/kawre/leetcode.nvim/pull/237) (63d): fix(ui): rename _buf_destory to _buf_destroy
 - [Kampfkarren/selene#693](https://github.com/Kampfkarren/selene/pull/693) (38d): bad_string_escape: allow \x, \z and \u{} in every Lua version that has them
 - [futomi/node-dns-sd#15](https://github.com/futomi/node-dns-sd/pull/15) (22d): Keep discovery alive when an interface cannot send multicast
 - [brunodev85/winlator-app#125](https://github.com/brunodev85/winlator-app/pull/125) (17d): app: Allow forcing a minimum Box64 version on updates
-- [Golemh/OpenManic#7](https://github.com/Golemh/OpenManic/pull/7) (13d): fix: ask for consent on first launch before tracking starts
 - [brunodev85/winlator-app#137](https://github.com/brunodev85/winlator-app/pull/137) (11d): vortek: protocol version in create-context hello and log unknown request codes
 - [HansKristian-Work/vkd3d-proton#3591](https://github.com/HansKristian-Work/vkd3d-proton/pull/3591) (9d): vkd3d: Disable tiler_suspend_resume on PowerVR proprietary driver
 - [EsotericSoftware/spine-runtimes#3226](https://github.com/EsotericSoftware/spine-runtimes/pull/3226) (9d): [godot] Avoid mesh_get_surface() GPU readback on GDExtension slot rebuild
@@ -103,7 +96,7 @@ Systems and AI engineer in Kitchener, ON. I work on local model inference, Andro
 - [CLOSED] [deterministic-machines/deslop-please#9](https://github.com/deterministic-machines/deslop-please/issues/9): Option to analyze for another target (e.g. `--target x86_64-pc-windows-msvc`) (2026-11-23)
 - [CLOSED] [robertpsoane/ducker#113](https://github.com/robertpsoane/ducker/issues/113): Ducker should respect the DOCKER_HOST environment variable (2024-11-11)
 
-Pre-review self-closes excluded from declined count: [2 logged in drops.json](drops.json).
+Excluded items (co-owned repos and pre-review self-closes): [8 logged in drops.json](drops.json).
 
 </details>
 <!-- oss-ledger:end -->

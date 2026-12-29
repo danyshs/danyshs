@@ -1,45 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="840" height="218" viewBox="0 0 840 218" role="img" aria-label="Upstream OSS summary for danyshs">
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="228" viewBox="0 0 840 228" role="img" aria-label="Upstream PR summary for danyshs">
   <defs>
     <clipPath id="card-clip">
-      <rect x="0.5" y="0.5" width="839" height="217" rx="8"/>
+      <rect x="0.5" y="0.5" width="839" height="227" rx="8"/>
     </clipPath>
     <clipPath id="bar-clip">
-      <rect x="24" y="56" width="792" height="10" rx="5"/>
+      <rect x="24" y="68" width="792" height="10" rx="5"/>
     </clipPath>
   </defs>
-  <rect x="0.5" y="0.5" width="839" height="217" rx="8" fill="#0d1117"/>
+  <rect x="0.5" y="0.5" width="839" height="227" rx="8" fill="#0d1117"/>
   <g clip-path="url(#card-clip)">
     <rect x="0" y="0" width="840" height="40" fill="#161b22"/>
     <line x1="0" y1="40" x2="840" y2="40" stroke="#30363d" stroke-width="1"/>
   </g>
-  <rect x="0.5" y="0.5" width="839" height="217" rx="8" fill="none" stroke="#30363d" stroke-width="1"/>
-  <text x="24" y="25" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="600" fill="#e6edf3">danyshs / upstream oss</text>
+  <rect x="0.5" y="0.5" width="839" height="227" rx="8" fill="none" stroke="#30363d" stroke-width="1"/>
+  <text x="24" y="25" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="600" fill="#e6edf3">danyshs / upstream prs</text>
   <text x="816" y="25" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" fill="#8b949e">updated 2026-12-29 UTC</text>
-  <rect x="24" y="56" width="792" height="10" rx="5" fill="#21262d"/>
+  <text x="24" y="58" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" font-weight="600" fill="#e6edf3">30 upstream PRs across 15 repos</text>
+  <rect x="24" y="68" width="792" height="10" rx="5" fill="#21262d"/>
   <g clip-path="url(#bar-clip)">
-    <rect x="24" y="56" width="462" height="10" fill="#3fb950"/>
-    <rect x="486" y="56" width="308" height="10" fill="#d29922"/>
-    <rect x="794" y="56" width="22" height="10" fill="#f85149"/>
+    <rect x="24" y="68" width="423" height="10" fill="#3fb950"/>
+    <rect x="447" y="68" width="343" height="10" fill="#d29922"/>
+    <rect x="790" y="68" width="26" height="10" fill="#f85149"/>
   </g>
-  <circle cx="28" cy="80" r="4" fill="#3fb950"/>
-  <text x="38" y="84" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#e6edf3">21 landed</text>
-  <circle cx="154" cy="80" r="4" fill="#d29922"/>
-  <text x="164" y="84" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#e6edf3">14 open</text>
-  <circle cx="260" cy="80" r="4" fill="#f85149"/>
-  <text x="270" y="84" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#e6edf3">1 closed by maintainer</text>
-  <line x1="24" y1="98" x2="816" y2="98" stroke="#21262d" stroke-width="1"/>
-  <line x1="420" y1="110" x2="420" y2="180" stroke="#21262d" stroke-width="1"/>
-  <text x="24" y="126" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#8b949e">Maintainer accept rate</text>
-  <text x="396" y="126" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="600" fill="#e6edf3">21/22 (95%)</text>
-  <text x="24" y="150" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#8b949e">External repos touched</text>
-  <text x="396" y="150" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="600" fill="#e6edf3">16 (8 landed)</text>
-  <text x="24" y="174" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#8b949e">Median time to land</text>
-  <text x="396" y="174" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="600" fill="#e6edf3">2.3d</text>
-  <text x="444" y="126" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#8b949e">Oldest open PR</text>
-  <text x="816" y="126" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="600" fill="#e6edf3">63d (leetcode.nvim#237)</text>
-  <text x="444" y="150" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#8b949e">Closed by maintainer</text>
-  <text x="816" y="150" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="600" fill="#e6edf3">1 (AeroSpace#2493)</text>
-  <text x="444" y="174" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#8b949e">External issues filed</text>
-  <text x="816" y="174" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="600" fill="#e6edf3">4 (1 open)</text>
-  <text x="24" y="203" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#8b949e">Source: GitHub GraphQL (public) · 1 cherry-picked on main · 2 pre-review self-closes in drops.json</text>
+  <circle cx="28" cy="92" r="4" fill="#3fb950"/>
+  <text x="38" y="96" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#e6edf3">16 landed</text>
+  <circle cx="154" cy="92" r="4" fill="#d29922"/>
+  <text x="164" y="96" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#e6edf3">13 open</text>
+  <circle cx="260" cy="92" r="4" fill="#f85149"/>
+  <text x="270" y="96" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#e6edf3">1 closed by maintainer</text>
+  <line x1="24" y1="110" x2="816" y2="110" stroke="#21262d" stroke-width="1"/>
+  <line x1="420" y1="122" x2="420" y2="190" stroke="#21262d" stroke-width="1"/>
+  <text x="24" y="136" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#8b949e">Landed / opened PRs</text>
+  <text x="396" y="136" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="600" fill="#e6edf3">16 / 30</text>
+  <text x="24" y="160" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#8b949e">External repos</text>
+  <text x="396" y="160" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="600" fill="#e6edf3">15 touched (7 landed)</text>
+  <text x="24" y="184" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#8b949e">Median time to land</text>
+  <text x="396" y="184" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="600" fill="#e6edf3">3.3d</text>
+  <text x="444" y="136" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#8b949e">Oldest open PR</text>
+  <text x="816" y="136" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="600" fill="#e6edf3">63d (leetcode.nvim#237)</text>
+  <text x="444" y="160" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#8b949e">Closed by maintainer</text>
+  <text x="816" y="160" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="600" fill="#e6edf3">1 (AeroSpace#2493)</text>
+  <text x="444" y="184" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#8b949e">External issues filed</text>
+  <text x="816" y="184" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="600" fill="#e6edf3">4 (1 open)</text>
+  <text x="24" y="213" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#8b949e">Source: GitHub GraphQL (public) · 1 cherry-picked on main · 8 excluded (drops.json)</text>
 </svg>
