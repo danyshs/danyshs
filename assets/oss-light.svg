@@ -14,7 +14,7 @@
   </g>
   <rect x="0.5" y="0.5" width="839" height="227" rx="8" fill="none" stroke="#d0d7de" stroke-width="1"/>
   <text x="24" y="25" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="600" fill="#1f2328">danyshs / upstream prs</text>
-  <text x="816" y="25" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" fill="#59636e">updated 2026-12-29 UTC</text>
+  <text x="816" y="25" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" fill="#59636e">last activity 2026-12-29</text>
   <text x="24" y="58" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" font-weight="600" fill="#1f2328">30 upstream PRs across 15 repos</text>
   <rect x="24" y="68" width="792" height="10" rx="5" fill="#eaeef2"/>
   <g clip-path="url(#bar-clip)">
@@ -37,7 +37,7 @@
   <text x="24" y="184" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#59636e">Median time to land</text>
   <text x="396" y="184" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="600" fill="#1f2328">3.3d</text>
   <text x="444" y="136" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#59636e">Oldest open PR</text>
-  <text x="816" y="136" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="600" fill="#1f2328">63d (leetcode.nvim#237)</text>
+  <text x="816" y="136" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="600" fill="#1f2328">2026-10-26 (leetcode.nvim#237)</text>
   <text x="444" y="160" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#59636e">Closed by maintainer</text>
   <text x="816" y="160" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="600" fill="#1f2328">1 (AeroSpace#2493)</text>
   <text x="444" y="184" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#59636e">External issues filed</text>

@@ -13,7 +13,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 from xml.sax.saxutils import escape as xml_escape
@@ -26,9 +26,8 @@ BAR_WIDTH_PX = 792
 BAR_MIN_SEG_PX = 6
 TITLE_MAX_LEN = 64
 SHORT_REF_MAX_LEN = 22
-LATEST_MERGED_LIMIT = 6
-OPEN_NEWEST_LIMIT = 4
-OPEN_OLDEST_LIMIT = 2
+OLDEST_REF_MAX_LEN = 18
+HERO_LIMIT = 6
 MAX_CHERRY_PICK_REPOS = 25
 
 MARKER_START = "<!-- oss-ledger:start -->"
@@ -40,6 +39,13 @@ KNOWN_BOT_LOGINS = frozenset(
 
 # Effectively co-owned repos excluded from upstream totals and logged in drops.json.
 EXEMPT_REPOS = frozenset({"golemh/openmanic"})
+
+# Landed PRs ("owner/repo#number") pinned to the top of Latest landed, in order.
+# Example:
+# PINNED_WINS: tuple[str, ...] = (
+#     "HansKristian-Work/vkd3d-proton#3591",
+# )
+PINNED_WINS: tuple[str, ...] = ()
 
 PRS_QUERY = """
 query($login: String!, $cursor: String) {
@@ -183,7 +189,6 @@ class PrRecord:
     closed_at: str | None = None
     closed_by: str | None = None
     merge_hours: float | None = None
-    age_days: int = 0
     is_draft: bool = False
     cherry_picked_sha: str | None = None
     cherry_picked_url: str | None = None
@@ -211,9 +216,10 @@ class OssSummary:
     external_repos_merged: int
     open_repos_count: int
     median_merge_label: str
-    oldest_open_days: int
+    oldest_open_date: str
     oldest_open_ref: str
     latest_declined_ref: str
+    latest_activity_date: str
     issues_total: int
     issues_open: int
     cherry_picked_count: int = 0
@@ -456,13 +462,13 @@ def _last_closed_by(pr: dict[str, Any]) -> str | None:
     return None
 
 
-def _short_ref(repo: str, number: int) -> str:
+def _short_ref(repo: str, number: int, max_len: int = SHORT_REF_MAX_LEN) -> str:
     short_repo = repo.split("/", 1)[1] if "/" in repo else repo
     full = f"{short_repo}#{number}"
-    if len(full) <= SHORT_REF_MAX_LEN:
+    if len(full) <= max_len:
         return full
     suffix = f"#{number}"
-    keep = max(4, SHORT_REF_MAX_LEN - len(suffix) - 3)
+    keep = max(4, max_len - len(suffix) - 3)
     return f"{short_repo[:keep]}...{suffix}"
 
 
@@ -479,7 +485,6 @@ def classify_oss(
     raw_prs: list[dict[str, Any]],
     raw_issues: list[dict[str, Any]],
     login: str,
-    now_utc: datetime,
     repo_commits: dict[str, list[dict[str, Any]]] | None = None,
 ) -> ClassifiedOss:
     login_lower = login.lower()
@@ -550,7 +555,6 @@ def classify_oss(
                 )
             )
         elif state == "OPEN":
-            age_days = max(0, (now_utc - created_dt).days)
             open_prs.append(
                 PrRecord(
                     repo=repo_name,
@@ -559,7 +563,6 @@ def classify_oss(
                     url=url,
                     state=state,
                     created_at=created_at,
-                    age_days=age_days,
                     is_draft=bool(pr.get("isDraft")),
                 )
             )
@@ -667,8 +670,24 @@ def classify_oss(
     repos_open = {p.repo for p in open_prs}
     repos_total = repos_merged | repos_open | {p.repo for p in declined}
 
-    oldest = max(open_prs, key=lambda p: (p.age_days, p.repo, p.number), default=None)
+    oldest = min(open_prs, key=lambda p: (p.created_at, p.repo, p.number), default=None)
     latest_declined = declined[0] if declined else None
+
+    activity_dates: list[str] = []
+    for pr in merged + open_prs + declined:
+        for ts in (pr.merged_at, pr.closed_at, pr.created_at):
+            if ts:
+                activity_dates.append(ts[:10])
+    for drop in drops:
+        for key in ("closed_at", "created_at"):
+            val = str(drop.get(key) or "")
+            if val:
+                activity_dates.append(val[:10])
+    for issue in issues:
+        for ts in (issue.closed_at, issue.created_at):
+            if ts:
+                activity_dates.append(ts[:10])
+    latest_activity_date = max(activity_dates) if activity_dates else "none"
 
     summary = OssSummary(
         merged_count=len(merged),
@@ -680,13 +699,18 @@ def classify_oss(
         external_repos_merged=len(repos_merged),
         open_repos_count=len(repos_open),
         median_merge_label=_format_median_merge(merge_hours_list),
-        oldest_open_days=oldest.age_days if oldest else 0,
-        oldest_open_ref=_short_ref(oldest.repo, oldest.number) if oldest else "none",
+        oldest_open_date=oldest.created_at[:10] if oldest else "none",
+        oldest_open_ref=(
+            _short_ref(oldest.repo, oldest.number, OLDEST_REF_MAX_LEN)
+            if oldest
+            else "none"
+        ),
         latest_declined_ref=(
             _short_ref(latest_declined.repo, latest_declined.number)
             if latest_declined
             else "none"
         ),
+        latest_activity_date=latest_activity_date,
         issues_total=len(issues),
         issues_open=sum(1 for i in issues if i.state == "OPEN"),
         cherry_picked_count=sum(1 for p in merged if p.cherry_picked_sha is not None),
@@ -716,7 +740,7 @@ def _segment_widths(counts: list[int], total_px: int, min_px: int) -> list[int]:
     return widths
 
 
-def render_svg(summary: OssSummary, theme: str, updated_date: str) -> str:
+def render_svg(summary: OssSummary, theme: str) -> str:
     if theme not in THEMES:
         raise ValueError(f"Unknown theme: {theme!r}")
     c = THEMES[theme]
@@ -736,7 +760,7 @@ def render_svg(summary: OssSummary, theme: str, updated_date: str) -> str:
     bars_xml = "\n    ".join(bar_rects)
 
     oldest_val = (
-        f"{summary.oldest_open_days}d ({summary.oldest_open_ref})"
+        f"{summary.oldest_open_date} ({summary.oldest_open_ref})"
         if summary.open_count > 0
         else "none"
     )
@@ -803,6 +827,11 @@ def render_svg(summary: OssSummary, theme: str, updated_date: str) -> str:
     footer_parts.append(f"{summary.dropped_count} excluded (drops.json)")
     footer = " · ".join(footer_parts)
 
+    header_right = (
+        f"last activity {summary.latest_activity_date}"
+        if summary.latest_activity_date != "none"
+        else "no public activity"
+    )
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="840" height="228" viewBox="0 0 840 228" role="img" aria-label="Upstream PR summary for {xml_escape(LOGIN)}">
   <defs>
     <clipPath id="card-clip">
@@ -819,7 +848,7 @@ def render_svg(summary: OssSummary, theme: str, updated_date: str) -> str:
   </g>
   <rect x="0.5" y="0.5" width="839" height="227" rx="8" fill="none" stroke="{c["border"]}" stroke-width="1"/>
   <text x="24" y="25" font-family="{mono}" font-size="13" font-weight="600" fill="{c["text"]}">{xml_escape(LOGIN)} / upstream prs</text>
-  <text x="816" y="25" text-anchor="end" font-family="{mono}" font-size="12" fill="{c["muted"]}">{xml_escape(f"updated {updated_date} UTC")}</text>
+  <text x="816" y="25" text-anchor="end" font-family="{mono}" font-size="12" fill="{c["muted"]}">{xml_escape(header_right)}</text>
   <text x="24" y="58" font-family="{sans}" font-size="12" font-weight="600" fill="{c["text"]}">{xml_escape(bar_caption)}</text>
   <rect x="24" y="68" width="{BAR_WIDTH_PX}" height="10" rx="5" fill="{c["track"]}"/>
   <g clip-path="url(#bar-clip)">
@@ -851,18 +880,73 @@ def _escape_md_title(title: str, max_len: int | None = None) -> str:
     return clean
 
 
-def _select_open_preview(open_prs: list[PrRecord]) -> list[PrRecord]:
-    if len(open_prs) <= OPEN_NEWEST_LIMIT + OPEN_OLDEST_LIMIT:
-        return list(open_prs)
-    newest = open_prs[:OPEN_NEWEST_LIMIT]
-    oldest = list(reversed(open_prs[-OPEN_OLDEST_LIMIT:]))
-    seen: set[tuple[str, int]] = set()
+def _select_diverse_recent(
+    prs: list[PrRecord], limit: int = HERO_LIMIT
+) -> list[PrRecord]:
+    """Pick the newest PR per distinct repo first, then backfill by recency."""
     picked: list[PrRecord] = []
-    for pr in newest + oldest:
+    seen_repos: set[str] = set()
+    seen_keys: set[tuple[str, int]] = set()
+    for pr in prs:
+        if len(picked) >= limit:
+            return picked
+        if pr.repo in seen_repos:
+            continue
+        seen_repos.add(pr.repo)
+        seen_keys.add((pr.repo, pr.number))
+        picked.append(pr)
+    for pr in prs:
+        if len(picked) >= limit:
+            break
         key = (pr.repo, pr.number)
-        if key not in seen:
-            seen.add(key)
-            picked.append(pr)
+        if key in seen_keys:
+            continue
+        seen_keys.add(key)
+        picked.append(pr)
+    return picked
+
+
+def _select_landed_preview(
+    merged: list[PrRecord],
+    pinned_refs: tuple[str, ...] = PINNED_WINS,
+    limit: int = HERO_LIMIT,
+) -> list[PrRecord]:
+    """Pin matching landed PRs first in order, then fill with diverse recent PRs."""
+    by_ref = {f"{pr.repo.lower()}#{pr.number}": pr for pr in merged}
+    picked: list[PrRecord] = []
+    seen_repos: set[str] = set()
+    seen_keys: set[tuple[str, int]] = set()
+    for ref in pinned_refs:
+        if len(picked) >= limit:
+            return picked
+        pr = by_ref.get(ref.strip().lower())
+        if pr is None:
+            continue
+        key = (pr.repo, pr.number)
+        if key in seen_keys:
+            continue
+        seen_keys.add(key)
+        seen_repos.add(pr.repo)
+        picked.append(pr)
+    for pr in merged:
+        if len(picked) >= limit:
+            return picked
+        if pr.repo in seen_repos:
+            continue
+        key = (pr.repo, pr.number)
+        if key in seen_keys:
+            continue
+        seen_repos.add(pr.repo)
+        seen_keys.add(key)
+        picked.append(pr)
+    for pr in merged:
+        if len(picked) >= limit:
+            break
+        key = (pr.repo, pr.number)
+        if key in seen_keys:
+            continue
+        seen_keys.add(key)
+        picked.append(pr)
     return picked
 
 
@@ -873,13 +957,15 @@ def _format_landed_tail(pr: PrRecord) -> str:
     return f"({date})"
 
 
-def render_markdown(data: ClassifiedOss) -> str:
+def render_markdown(
+    data: ClassifiedOss, pinned_refs: tuple[str, ...] = PINNED_WINS
+) -> str:
     s = data.summary
     has_cp = s.cherry_picked_count > 0
     landed_word = "landed" if has_cp else "merged"
     landed_title = "Landed" if has_cp else "Merged"
-    latest_merged = data.merged[:LATEST_MERGED_LIMIT]
-    open_preview = _select_open_preview(data.open_prs)
+    latest_merged = _select_landed_preview(data.merged, pinned_refs, HERO_LIMIT)
+    open_preview = _select_diverse_recent(data.open_prs, HERO_LIMIT)
 
     merged_lines = (
         [
@@ -892,8 +978,8 @@ def render_markdown(data: ClassifiedOss) -> str:
     )
     open_lines = (
         [
-            f"- [**{pr.repo}#{pr.number}**]({pr.url}) ({pr.age_days}d): "
-            f"{_escape_md_title(pr.title, TITLE_MAX_LEN)}"
+            f"- [**{pr.repo}#{pr.number}**]({pr.url}): "
+            f"{_escape_md_title(pr.title, TITLE_MAX_LEN)} ({pr.created_at[:10]})"
             for pr in open_preview
         ]
         if open_preview
@@ -981,14 +1067,14 @@ def render_markdown(data: ClassifiedOss) -> str:
 
     lines.extend(["", f"#### All open PRs ({s.open_count})", ""])
     open_oldest_first = sorted(
-        data.open_prs, key=lambda p: (p.age_days, p.repo, p.number), reverse=True
+        data.open_prs, key=lambda p: (p.created_at, p.repo, p.number)
     )
     if open_oldest_first:
         for pr in open_oldest_first:
             draft_tag = " [draft]" if pr.is_draft else ""
             lines.append(
-                f"- [{pr.repo}#{pr.number}]({pr.url}) ({pr.age_days}d){draft_tag}: "
-                f"{_escape_md_title(pr.title)}"
+                f"- [{pr.repo}#{pr.number}]({pr.url}){draft_tag}: "
+                f"{_escape_md_title(pr.title)} (opened {pr.created_at[:10]})"
             )
     else:
         lines.append("- None currently open.")
@@ -1017,10 +1103,9 @@ def render_markdown(data: ClassifiedOss) -> str:
     return "\n".join(lines)
 
 
-def build_drops_payload(drops: list[dict[str, Any]], updated_date: str) -> str:
+def build_drops_payload(drops: list[dict[str, Any]]) -> str:
     reason_counts = Counter(str(item["reason"]) for item in drops)
     payload = {
-        "updated_utc": updated_date,
         "summary_by_reason": dict(sorted(reason_counts.items())),
         "items": drops,
     }
@@ -1046,8 +1131,6 @@ def main() -> int:
     drops_path = repo_root / "drops.json"
 
     token = resolve_token()
-    now_utc = datetime.now(timezone.utc)
-    updated_date = now_utc.strftime("%Y-%m-%d")
 
     raw_prs, raw_issues = fetch_oss_data(LOGIN, token)
     login_lower = LOGIN.lower()
@@ -1065,15 +1148,15 @@ def main() -> int:
         user_id = fetch_user_id(LOGIN, token)
         repo_commits = fetch_default_branch_commits(closed_repos, user_id, token)
 
-    classified = classify_oss(raw_prs, raw_issues, LOGIN, now_utc, repo_commits)
+    classified = classify_oss(raw_prs, raw_issues, LOGIN, repo_commits)
 
     assets_dir.mkdir(parents=True, exist_ok=True)
     for theme in ("dark", "light"):
-        svg = render_svg(classified.summary, theme, updated_date)
+        svg = render_svg(classified.summary, theme)
         (assets_dir / f"oss-{theme}.svg").write_text(svg, encoding="utf-8")
 
     drops_path.write_text(
-        build_drops_payload(classified.drops, updated_date),
+        build_drops_payload(classified.drops),
         encoding="utf-8",
     )
 
@@ -1083,7 +1166,7 @@ def main() -> int:
 
     s = classified.summary
     print(
-        f"updated {updated_date}: merged={s.merged_count} "
+        f"last_activity={s.latest_activity_date}: merged={s.merged_count} "
         f"(cherry_picked={s.cherry_picked_count}) open={s.open_count} "
         f"declined={s.declined_count} dropped={s.dropped_count} "
         f"issues={s.issues_total} repos={s.external_repos_total}"

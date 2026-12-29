@@ -4,6 +4,16 @@ Systems and AI engineer in Kitchener, ON. I work on local model inference, Andro
 
 ---
 
+## Projects
+
+- **[Carty](https://github.com/danyshs/carty)** (`Dart, C++ FFI, LiteRT-LM`): Turns a phone walk-through video into an offline top-down D&D map. My first version asked an LLM to draw rooms directly and got 41 identical walls at ~50 s/frame, so I moved geometry to classical CV (`ARCore VIO` + occupancy fusion) and limited on-device Gemma 4 E2B (`~6 s` load, `~2.44 GiB` RAM) to proposing reviewable edits on low-confidence cells.
+- **[Winlator PowerVR Case Study](https://github.com/danyshs/winlator-powervr-casestudy)** (`C, Mesa Zink, Vulkan`): Debugged *Mewgenics* and *Slay the Spire 2* on a Pixel 11 Pro XL (`Tensor G6`, PowerVR GPU) by isolating stacked black-screen failures one APK build at a time. I wrote 4 Mesa 22.2.5 patches and about 90 tests (77 of them just for the FPS counter), and *Mewgenics* now renders and plays on device.
+- **[agent-kit](https://github.com/danyshs/agent-kit)** (`Python`): 14 Claude Code plugins (plus a 3-plugin `starter` bundle) split into deterministic pre-tool hooks (spend budgets, launch/turn caps, git push/fork guards), thin rules (`352` always-on words across 8 rules, CI-capped at `400`), and on-demand skills, backed by A/B steering evals on two models and zero-skip CI.
+- **[DualSense-Probe-Android](https://github.com/danyshs/DualSense-Probe-Android)** (`Kotlin, Compose, USB HID`): A raw `joy.cpl` for PS5 controllers on Android, showing standard `InputService` events side-by-side with direct USB HID reports so you can see where Android drops mute, jack-detect, or touchpad input.
+- **[Clean Haul](https://github.com/danyshs/clean-haul)** (`TypeScript, Cloudflare Workers, Postgres`): Two-party custody ledger for septic trucks in Tamarindo, Costa Rica (`K-Dub Hacks 2026`). Hauls settle from an append-only event log only after the treatment plant confirms received volume; drivers cannot certify their own drop-offs, and missing volumes stay `Unknown`.
+
+---
+
 ## Upstream OSS
 
 <!-- oss-ledger:start -->
@@ -21,22 +31,22 @@ Systems and AI engineer in Kitchener, ON. I work on local model inference, Andro
 
 - [**ashmerra/wehavephones#73**](https://github.com/ashmerra/wehavephones/pull/73): gpu_image: release AHardwareBuffer ref on createImageKHR success ([cherry-picked `1e47fed`](https://github.com/ashmerra/wehavephones/commit/1e47fed746870071be399f62d7d200a63af22e59), 2026-12-29)
 - [**brunodev85/winlator-app#148**](https://github.com/brunodev85/winlator-app/pull/148): input: fix controller profile stick motion and analog triggers (2026-12-28)
-- [**brunodev85/winlator-app#143**](https://github.com/brunodev85/winlator-app/pull/143): input: ignore alphabetic keyboards in isGameController (2026-12-28)
-- [**brunodev85/winlator-app#147**](https://github.com/brunodev85/winlator-app/pull/147): input: add Simulate Touch Screen mode for single-finger tap a... (2026-12-28)
-- [**brunodev85/winlator-app#146**](https://github.com/brunodev85/winlator-app/pull/146): xserver: fix non-Latin and multi-char keyboard input (2026-12-28)
 - [**GoKubar/Vesktop#1**](https://github.com/GoKubar/Vesktop/pull/1): Osascript for window IDs for per-app stream audio (2026-12-28)
+- [**joshuathompson/baton#30**](https://github.com/joshuathompson/baton/pull/30): Write the token config atomically so concurrent runs can't co... (2026-12-15)
+- [**AngelKrak/adb-qc#14**](https://github.com/AngelKrak/adb-qc/pull/14): [Minor] - Fixes inconsistency where adb discovery on macOS wo... (2026-12-11)
+- [**Jgamrot/yharnam-pc#111**](https://github.com/Jgamrot/yharnam-pc/pull/111): Co-op: Fix co-op failing with custom Tailscale path (2026-10-22)
 
 </td>
 <td valign="top" width="50%">
 
 #### Open / waiting (13 across 8 repos)
 
-- [**StevenMXZ/Winlator-Ludashi#845**](https://github.com/StevenMXZ/Winlator-Ludashi/pull/845) (0d): vulkan: release JNI refs, UTF strings, and handles in GPU probes
-- [**StevenMXZ/Winlator-Ludashi#844**](https://github.com/StevenMXZ/Winlator-Ludashi/pull/844) (0d): input: route mapped controller motion events to InputControls...
-- [**The412Banner/Bannerlator#716**](https://github.com/The412Banner/Bannerlator/pull/716) (0d): input: handle digital-only L2/R2 trigger key events
-- [**The412Banner/Bannerlator#715**](https://github.com/The412Banner/Bannerlator/pull/715) (0d): input: treat L2/R2 trigger axes as pressed in GamepadState.is...
-- [**kawre/leetcode.nvim#237**](https://github.com/kawre/leetcode.nvim/pull/237) (63d): fix(ui): rename _buf_destory to _buf_destroy
-- [**Kampfkarren/selene#693**](https://github.com/Kampfkarren/selene/pull/693) (38d): bad_string_escape: allow \x, \z and \u{} in every Lua version...
+- [**StevenMXZ/Winlator-Ludashi#845**](https://github.com/StevenMXZ/Winlator-Ludashi/pull/845): vulkan: release JNI refs, UTF strings, and handles in GPU probes (2026-12-28)
+- [**The412Banner/Bannerlator#716**](https://github.com/The412Banner/Bannerlator/pull/716): input: handle digital-only L2/R2 trigger key events (2026-12-28)
+- [**brunodev85/winlator-app#152**](https://github.com/brunodev85/winlator-app/pull/152): app: add Create Shortcut to Container File Manager (2026-12-26)
+- [**HansKristian-Work/vkd3d-proton#3591**](https://github.com/HansKristian-Work/vkd3d-proton/pull/3591): vkd3d: Disable tiler_suspend_resume on PowerVR proprietary dr... (2026-12-19)
+- [**EsotericSoftware/spine-runtimes#3226**](https://github.com/EsotericSoftware/spine-runtimes/pull/3226): [godot] Avoid mesh_get_surface() GPU readback on GDExtension... (2026-12-19)
+- [**futomi/node-dns-sd#15**](https://github.com/futomi/node-dns-sd/pull/15): Keep discovery alive when an interface cannot send multicast (2026-12-06)
 
 </td>
 </tr>
@@ -75,19 +85,19 @@ Systems and AI engineer in Kitchener, ON. I work on local model inference, Andro
 
 #### All open PRs (13)
 
-- [kawre/leetcode.nvim#237](https://github.com/kawre/leetcode.nvim/pull/237) (63d): fix(ui): rename _buf_destory to _buf_destroy
-- [Kampfkarren/selene#693](https://github.com/Kampfkarren/selene/pull/693) (38d): bad_string_escape: allow \x, \z and \u{} in every Lua version that has them
-- [futomi/node-dns-sd#15](https://github.com/futomi/node-dns-sd/pull/15) (22d): Keep discovery alive when an interface cannot send multicast
-- [brunodev85/winlator-app#125](https://github.com/brunodev85/winlator-app/pull/125) (17d): app: Allow forcing a minimum Box64 version on updates
-- [brunodev85/winlator-app#137](https://github.com/brunodev85/winlator-app/pull/137) (11d): vortek: protocol version in create-context hello and log unknown request codes
-- [HansKristian-Work/vkd3d-proton#3591](https://github.com/HansKristian-Work/vkd3d-proton/pull/3591) (9d): vkd3d: Disable tiler_suspend_resume on PowerVR proprietary driver
-- [EsotericSoftware/spine-runtimes#3226](https://github.com/EsotericSoftware/spine-runtimes/pull/3226) (9d): [godot] Avoid mesh_get_surface() GPU readback on GDExtension slot rebuild
-- [brunodev85/winlator-app#152](https://github.com/brunodev85/winlator-app/pull/152) (2d): app: add Create Shortcut to Container File Manager
-- [The412Banner/Bannerlator#716](https://github.com/The412Banner/Bannerlator/pull/716) (0d): input: handle digital-only L2/R2 trigger key events
-- [The412Banner/Bannerlator#715](https://github.com/The412Banner/Bannerlator/pull/715) (0d): input: treat L2/R2 trigger axes as pressed in GamepadState.isPressed
-- [The412Banner/Bannerlator#714](https://github.com/The412Banner/Bannerlator/pull/714) (0d): vulkan: release JNI local refs in enumerateExtensions
-- [StevenMXZ/Winlator-Ludashi#845](https://github.com/StevenMXZ/Winlator-Ludashi/pull/845) (0d): vulkan: release JNI refs, UTF strings, and handles in GPU probes
-- [StevenMXZ/Winlator-Ludashi#844](https://github.com/StevenMXZ/Winlator-Ludashi/pull/844) (0d): input: route mapped controller motion events to InputControlsView
+- [kawre/leetcode.nvim#237](https://github.com/kawre/leetcode.nvim/pull/237): fix(ui): rename _buf_destory to _buf_destroy (opened 2026-10-26)
+- [Kampfkarren/selene#693](https://github.com/Kampfkarren/selene/pull/693): bad_string_escape: allow \x, \z and \u{} in every Lua version that has them (opened 2026-11-20)
+- [futomi/node-dns-sd#15](https://github.com/futomi/node-dns-sd/pull/15): Keep discovery alive when an interface cannot send multicast (opened 2026-12-06)
+- [brunodev85/winlator-app#125](https://github.com/brunodev85/winlator-app/pull/125): app: Allow forcing a minimum Box64 version on updates (opened 2026-12-11)
+- [brunodev85/winlator-app#137](https://github.com/brunodev85/winlator-app/pull/137): vortek: protocol version in create-context hello and log unknown request codes (opened 2026-12-17)
+- [EsotericSoftware/spine-runtimes#3226](https://github.com/EsotericSoftware/spine-runtimes/pull/3226): [godot] Avoid mesh_get_surface() GPU readback on GDExtension slot rebuild (opened 2026-12-19)
+- [HansKristian-Work/vkd3d-proton#3591](https://github.com/HansKristian-Work/vkd3d-proton/pull/3591): vkd3d: Disable tiler_suspend_resume on PowerVR proprietary driver (opened 2026-12-19)
+- [brunodev85/winlator-app#152](https://github.com/brunodev85/winlator-app/pull/152): app: add Create Shortcut to Container File Manager (opened 2026-12-26)
+- [The412Banner/Bannerlator#714](https://github.com/The412Banner/Bannerlator/pull/714): vulkan: release JNI local refs in enumerateExtensions (opened 2026-12-28)
+- [The412Banner/Bannerlator#715](https://github.com/The412Banner/Bannerlator/pull/715): input: treat L2/R2 trigger axes as pressed in GamepadState.isPressed (opened 2026-12-28)
+- [The412Banner/Bannerlator#716](https://github.com/The412Banner/Bannerlator/pull/716): input: handle digital-only L2/R2 trigger key events (opened 2026-12-28)
+- [StevenMXZ/Winlator-Ludashi#844](https://github.com/StevenMXZ/Winlator-Ludashi/pull/844): input: route mapped controller motion events to InputControlsView (opened 2026-12-28)
+- [StevenMXZ/Winlator-Ludashi#845](https://github.com/StevenMXZ/Winlator-Ludashi/pull/845): vulkan: release JNI refs, UTF strings, and handles in GPU probes (opened 2026-12-28)
 
 #### External issues filed (4)
 
@@ -100,16 +110,6 @@ Excluded items (co-owned repos and pre-review self-closes): [8 logged in drops.j
 
 </details>
 <!-- oss-ledger:end -->
-
----
-
-## Projects
-
-- **[Carty](https://github.com/danyshs/carty)** (`Dart, C++ FFI, LiteRT-LM`): Turns a phone walk-through video into an offline top-down D&D map. My first version asked an LLM to draw rooms directly and got 41 identical walls at ~50 s/frame, so I moved geometry to classical CV (`ARCore VIO` + occupancy fusion) and limited on-device Gemma 4 E2B (`~6 s` load, `~2.44 GiB` RAM) to proposing reviewable edits on low-confidence cells.
-- **[Winlator PowerVR Case Study](https://github.com/danyshs/winlator-powervr-casestudy)** (`C, Mesa Zink, Vulkan`): Debugged *Mewgenics* and *Slay the Spire 2* on a Pixel 11 Pro XL (`Tensor G6`, PowerVR GPU) by isolating stacked black-screen failures one APK build at a time. I wrote 4 Mesa 22.2.5 patches and about 90 tests (77 of them just for the FPS counter), and *Mewgenics* now renders and plays on device.
-- **[agent-kit](https://github.com/danyshs/agent-kit)** (`Python`): 14 Claude Code plugins (plus a 3-plugin `starter` bundle) split into deterministic pre-tool hooks (spend budgets, launch/turn caps, git push/fork guards), thin rules (`352` always-on words across 8 rules, CI-capped at `400`), and on-demand skills, backed by A/B steering evals on two models and zero-skip CI.
-- **[DualSense-Probe-Android](https://github.com/danyshs/DualSense-Probe-Android)** (`Kotlin, Compose, USB HID`): A raw `joy.cpl` for PS5 controllers on Android, showing standard `InputService` events side-by-side with direct USB HID reports so you can see where Android drops mute, jack-detect, or touchpad input.
-- **[Clean Haul](https://github.com/danyshs/clean-haul)** (`TypeScript, Cloudflare Workers, Postgres`): Two-party custody ledger for septic trucks in Tamarindo, Costa Rica (`K-Dub Hacks 2026`). Hauls settle from an append-only event log only after the treatment plant confirms received volume; drivers cannot certify their own drop-offs, and missing volumes stay `Unknown`.
 
 ---
 

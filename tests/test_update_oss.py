@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 import unittest
 import xml.etree.ElementTree as ET
-from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
@@ -98,7 +98,6 @@ def _make_issue(
 
 class UpdateOssTests(unittest.TestCase):
     def test_classify_splits_closed_and_filters_private_and_own(self) -> None:
-        now = datetime(2026, 12, 29, 2, 0, tzinfo=timezone.utc)
         raw_prs = [
             _make_pr(
                 "acme",
@@ -186,7 +185,7 @@ class UpdateOssTests(unittest.TestCase):
             ),
         ]
 
-        res = update_oss.classify_oss(raw_prs, raw_issues, "danyshs", now)
+        res = update_oss.classify_oss(raw_prs, raw_issues, "danyshs")
         s = res.summary
 
         self.assertEqual(s.merged_count, 1)
@@ -198,30 +197,49 @@ class UpdateOssTests(unittest.TestCase):
         self.assertEqual(s.external_repos_merged, 1)
         self.assertEqual(s.open_repos_count, 1)
         self.assertEqual(s.median_merge_label, "2.5d")
-        self.assertEqual(s.oldest_open_days, 30)
+        self.assertEqual(s.oldest_open_date, "2026-11-29")
         self.assertEqual(s.oldest_open_ref, "lib#2")
+        self.assertEqual(s.latest_activity_date, "2026-12-20")
         self.assertEqual(s.issues_total, 2)
         self.assertEqual(s.issues_open, 1)
         self.assertEqual([d["number"] for d in res.drops], [5, 6])
         self.assertTrue(all(d["reason"] == "pre_review_self_close" for d in res.drops))
 
-        drops_obj = json.loads(update_oss.build_drops_payload(res.drops, "2026-12-29"))
+        drops_text = update_oss.build_drops_payload(res.drops)
+        drops_obj = json.loads(drops_text)
+        self.assertNotIn("updated_utc", drops_obj)
         self.assertEqual(drops_obj["summary_by_reason"], {"pre_review_self_close": 2})
 
         md = update_oss.render_markdown(res)
         self.assertIn("Merged A &amp; B &lt;T&gt;", md)
+        self.assertIn("(2026-11-29)", md)
+        self.assertIn("(opened 2026-11-29)", md)
+        self.assertIsNone(re.search(r"\(\d+d\)", md))
+        self.assertLess(md.index("**Closed by maintainer ("), md.index("<details>"))
         self.assertNotIn("\u2014", md)
         self.assertNotIn("LOC", md)
 
+        # Repeated calls on identical input produce byte-identical output.
+        res2 = update_oss.classify_oss(raw_prs, raw_issues, "danyshs")
+        self.assertEqual(update_oss.render_markdown(res2), md)
+        self.assertEqual(update_oss.build_drops_payload(res2.drops), drops_text)
+        for theme in ("dark", "light"):
+            self.assertEqual(
+                update_oss.render_svg(res2.summary, theme),
+                update_oss.render_svg(s, theme),
+            )
+
     def test_empty_state_and_svg_escaping(self) -> None:
-        now = datetime(2026, 12, 29, 0, 0, tzinfo=timezone.utc)
-        res = update_oss.classify_oss([], [], "danyshs", now)
+        res = update_oss.classify_oss([], [], "danyshs")
         self.assertEqual(res.summary.total_prs, 0)
         self.assertEqual(res.summary.median_merge_label, "none")
+        self.assertEqual(res.summary.oldest_open_date, "none")
+        self.assertEqual(res.summary.latest_activity_date, "none")
 
         for theme in ("dark", "light"):
-            svg = update_oss.render_svg(res.summary, theme, "2026-12-29")
+            svg = update_oss.render_svg(res.summary, theme)
             ET.fromstring(svg)
+            self.assertIn("no public activity", svg)
             self.assertNotIn("\u2014", svg)
             self.assertNotIn("LOC", svg)
             self.assertNotIn("%", svg)
@@ -236,17 +254,19 @@ class UpdateOssTests(unittest.TestCase):
             external_repos_merged=3,
             open_repos_count=2,
             median_merge_label="12.5h",
-            oldest_open_days=40,
+            oldest_open_date="2026-10-26",
             oldest_open_ref="a&b<c>#99",
             latest_declined_ref="x>y#1",
+            latest_activity_date="2026-12-29",
             issues_total=3,
             issues_open=1,
         )
         for theme in ("dark", "light"):
-            svg = update_oss.render_svg(special, theme, "2026-12-29")
+            svg = update_oss.render_svg(special, theme)
             ET.fromstring(svg)
-            self.assertIn("a&amp;b&lt;c&gt;#99", svg)
+            self.assertIn("2026-10-26 (a&amp;b&lt;c&gt;#99)", svg)
             self.assertIn("1 (x&gt;y#1)", svg)
+            self.assertIn("last activity 2026-12-29", svg)
             self.assertIn("8 upstream PRs across 4 repos", svg)
             self.assertIn("Landed / opened PRs", svg)
             self.assertIn("5 / 8", svg)
@@ -258,21 +278,65 @@ class UpdateOssTests(unittest.TestCase):
         self.assertEqual(sum(widths), 792)
         self.assertGreaterEqual(widths[2], 6)
 
-    def test_open_preview_deduplicates_newest_and_oldest(self) -> None:
+    def test_select_diverse_recent_surfaces_distinct_repos_then_backfills(self) -> None:
         prs = [
             update_oss.PrRecord(
-                repo="org/r",
-                number=n,
-                title=f"PR {n}",
-                url=f"https://example.com/{n}",
+                repo=repo,
+                number=num,
+                title=f"PR {num}",
+                url=f"https://example.com/{num}",
                 state="OPEN",
-                created_at=f"2026-12-{20 - n:02d}T00:00:00Z",
-                age_days=n,
+                created_at=f"2026-12-{20 - idx:02d}T00:00:00Z",
             )
-            for n in range(1, 9)
+            for idx, (repo, num) in enumerate(
+                [
+                    ("a/one", 10),
+                    ("a/one", 9),
+                    ("b/two", 8),
+                    ("b/two", 7),
+                    ("c/three", 6),
+                    ("d/four", 5),
+                    ("c/three", 4),
+                ]
+            )
         ]
-        preview = update_oss._select_open_preview(prs)
-        self.assertEqual([p.number for p in preview], [1, 2, 3, 4, 8, 7])
+        picked = update_oss._select_diverse_recent(prs, limit=6)
+        self.assertEqual([p.number for p in picked], [10, 8, 6, 5, 9, 7])
+
+    def test_select_landed_preview_pins_wins_and_skips_unlanded(self) -> None:
+        merged = [
+            update_oss.PrRecord(
+                repo=repo,
+                number=num,
+                title=f"PR {num}",
+                url=f"https://example.com/{num}",
+                state="MERGED",
+                created_at=f"2026-12-{20 - idx:02d}T00:00:00Z",
+                merged_at=f"2026-12-{21 - idx:02d}T00:00:00Z",
+            )
+            for idx, (repo, num) in enumerate(
+                [
+                    ("a/one", 10),
+                    ("b/two", 9),
+                    ("c/three", 8),
+                    ("d/four", 7),
+                    ("e/five", 6),
+                    ("f/six", 5),
+                    ("a/one", 4),
+                    ("g/seven", 3),
+                ]
+            )
+        ]
+        self.assertEqual(
+            update_oss._select_landed_preview(merged, (), limit=6),
+            update_oss._select_diverse_recent(merged, limit=6),
+        )
+        pinned = update_oss._select_landed_preview(
+            merged,
+            ("G/Seven#3", "not/landed#999", "a/one#4", "g/seven#3"),
+            limit=6,
+        )
+        self.assertEqual([p.number for p in pinned], [3, 4, 9, 8, 7, 6])
 
     def test_replace_marked_section(self) -> None:
         src = "head\n<!-- oss-ledger:start -->\nold\n<!-- oss-ledger:end -->\ntail\n"
@@ -285,7 +349,6 @@ class UpdateOssTests(unittest.TestCase):
             update_oss.replace_marked_section("no markers here", "new")
 
     def test_cherry_pick_detection_and_merged_dedupe(self) -> None:
-        now = datetime(2026, 12, 29, 3, 0, tzinfo=timezone.utc)
         raw_prs = [
             _make_pr(
                 "ash",
@@ -373,7 +436,7 @@ class UpdateOssTests(unittest.TestCase):
             "nik/aero": [],
         }
 
-        res = update_oss.classify_oss(raw_prs, [], "danyshs", now, repo_commits)
+        res = update_oss.classify_oss(raw_prs, [], "danyshs", repo_commits)
         s = res.summary
         self.assertEqual(s.merged_count, 2)
         self.assertEqual(s.cherry_picked_count, 1)
@@ -392,7 +455,7 @@ class UpdateOssTests(unittest.TestCase):
         self.assertIn("1 cherry-picked", md)
 
         for theme in ("dark", "light"):
-            svg = update_oss.render_svg(s, theme, "2026-12-29")
+            svg = update_oss.render_svg(s, theme)
             ET.fromstring(svg)
             self.assertIn("1 cherry-picked on main", svg)
             self.assertIn("2 landed", svg)
@@ -400,7 +463,6 @@ class UpdateOssTests(unittest.TestCase):
             self.assertNotIn("%", svg)
 
     def test_exempt_co_owned_repo_logged_in_drops(self) -> None:
-        now = datetime(2026, 12, 29, 3, 0, tzinfo=timezone.utc)
         raw_prs = [
             _make_pr(
                 "Golemh",
@@ -443,7 +505,7 @@ class UpdateOssTests(unittest.TestCase):
             _make_issue("Golemh", "OpenManic", 20, "OPEN", "2026-12-10T00:00:00Z"),
             _make_issue("acme", "lib", 21, "OPEN", "2026-12-11T00:00:00Z"),
         ]
-        res = update_oss.classify_oss(raw_prs, raw_issues, "danyshs", now)
+        res = update_oss.classify_oss(raw_prs, raw_issues, "danyshs")
         s = res.summary
         self.assertEqual(s.merged_count, 1)
         self.assertEqual(s.open_count, 0)
@@ -452,7 +514,7 @@ class UpdateOssTests(unittest.TestCase):
         self.assertEqual(s.issues_total, 1)
         self.assertEqual(s.dropped_count, 3)
 
-        drops_obj = json.loads(update_oss.build_drops_payload(res.drops, "2026-12-29"))
+        drops_obj = json.loads(update_oss.build_drops_payload(res.drops))
         self.assertEqual(
             drops_obj["summary_by_reason"],
             {"exempt_co_owned_repo": 2, "pre_review_self_close": 1},
