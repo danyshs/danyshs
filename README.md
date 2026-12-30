@@ -55,7 +55,7 @@ Systems and AI engineer in Kitchener, ON. I work on local model inference, Andro
 **Closed by maintainer (1):** [nikitabobko/AeroSpace#2493](https://github.com/nikitabobko/AeroSpace/pull/2493): Detect on-disk updates and offer menu bar restart (closed by @nikitabobko, 2026-12-24)
 
 <details>
-<summary>Full upstream ledger: 19 landed (1 cherry-picked), 14 open, 1 closed by maintainer, 4 external issues (8 excluded in drops.json)</summary>
+<summary>Full upstream ledger: 19 landed (1 cherry-picked), 14 open, 1 closed by maintainer, 4 external issues</summary>
 
 #### Landed PRs by repo (19)
 
@@ -102,7 +102,7 @@ Systems and AI engineer in Kitchener, ON. I work on local model inference, Andro
 - [brunodev85/winlator-app#155](https://github.com/brunodev85/winlator-app/pull/155): xserver: fix external keyboard Num Lock and keypad keysym mapping (opened 2026-12-30)
 - [brunodev85/winlator-app#156](https://github.com/brunodev85/winlator-app/pull/156): input: add KEY_GRAVE binding to Input Controls (opened 2026-12-30)
 - [brunodev85/winlator-app#157](https://github.com/brunodev85/winlator-app/pull/157): box64: update BOX64_DYNAREC_CALLRET default and Performance preset to 2 (opened 2026-12-30)
-- [brunodev85/winlator-app#160](https://github.com/brunodev85/winlator-app/pull/160) [draft]: input: add optional two-finger scroll and pinch-to-zoom gestures (opened 2026-12-30)
+- [brunodev85/winlator-app#160](https://github.com/brunodev85/winlator-app/pull/160): input: add optional two-finger scroll and pinch-to-zoom gestures (opened 2026-12-30)
 
 #### External issues filed (4)
 
@@ -110,8 +110,6 @@ Systems and AI engineer in Kitchener, ON. I work on local model inference, Andro
 - [CLOSED] [brunodev85/winlator-app#116](https://github.com/brunodev85/winlator-app/issues/116): Vortek: main's host rework and the shipped vortek-2.1.tzst don't speak the same protocol (2026-11-30)
 - [CLOSED] [deterministic-machines/deslop-please#9](https://github.com/deterministic-machines/deslop-please/issues/9): Option to analyze for another target (e.g. `--target x86_64-pc-windows-msvc`) (2026-11-23)
 - [CLOSED] [robertpsoane/ducker#113](https://github.com/robertpsoane/ducker/issues/113): Ducker should respect the DOCKER_HOST environment variable (2024-11-11)
-
-Excluded items (co-owned repos and pre-review self-closes): [8 logged in drops.json](drops.json).
 
 </details>
 <!-- oss-ledger:end -->

@@ -824,7 +824,6 @@ def render_svg(summary: OssSummary, theme: str) -> str:
     footer_parts = ["Source: GitHub GraphQL (public)"]
     if has_cp:
         footer_parts.append(f"{summary.cherry_picked_count} cherry-picked on main")
-    footer_parts.append(f"{summary.dropped_count} excluded (drops.json)")
     footer = " · ".join(footer_parts)
 
     header_right = (
@@ -1035,8 +1034,7 @@ def render_markdown(
             (
                 f"<summary>Full upstream ledger: {s.merged_count} {landed_word}{cp_note}, "
                 f"{s.open_count} open, {s.declined_count} closed by maintainer, "
-                f"{s.issues_total} external issues ({s.dropped_count} excluded "
-                f"in drops.json)</summary>"
+                f"{s.issues_total} external issues</summary>"
             ),
             "",
             f"#### {landed_title} PRs by repo ({s.merged_count})",
@@ -1089,17 +1087,7 @@ def render_markdown(
     else:
         lines.append("- None yet.")
 
-    lines.extend(
-        [
-            "",
-            (
-                "Excluded items (co-owned repos and pre-review self-closes): "
-                f"[{s.dropped_count} logged in drops.json](drops.json)."
-            ),
-            "",
-            "</details>",
-        ]
-    )
+    lines.extend(["", "</details>"])
     return "\n".join(lines)
 
 

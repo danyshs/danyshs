@@ -216,6 +216,8 @@ class UpdateOssTests(unittest.TestCase):
         self.assertIn("(opened 2026-11-29)", md)
         self.assertIsNone(re.search(r"\(\d+d\)", md))
         self.assertLess(md.index("**Closed by maintainer ("), md.index("<details>"))
+        self.assertNotIn("drops.json", md)
+        self.assertNotIn("excluded", md.lower())
         self.assertNotIn("\u2014", md)
         self.assertNotIn("LOC", md)
 
@@ -270,7 +272,8 @@ class UpdateOssTests(unittest.TestCase):
             self.assertIn("8 upstream PRs across 4 repos", svg)
             self.assertIn("Landed / opened PRs", svg)
             self.assertIn("5 / 8", svg)
-            self.assertIn("1 excluded (drops.json)", svg)
+            self.assertNotIn("drops.json", svg)
+            self.assertNotIn("excluded", svg.lower())
             self.assertNotIn("%", svg)
 
     def test_segment_widths_keep_nonzero_visible_and_exact_sum(self) -> None:
