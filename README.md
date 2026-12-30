@@ -27,26 +27,26 @@ Systems and AI engineer in Kitchener, ON. I work on local model inference, Andro
 <tr>
 <td valign="top" width="50%">
 
-#### Latest landed (17 across 7 repos)
+#### Latest landed (19 across 8 repos)
 
+- [**StevenMXZ/Winlator-Ludashi#845**](https://github.com/StevenMXZ/Winlator-Ludashi/pull/845): vulkan: release JNI refs, UTF strings, and handles in GPU probes (2026-12-30)
 - [**brunodev85/winlator-app#152**](https://github.com/brunodev85/winlator-app/pull/152): app: add Create Shortcut to Container File Manager (2026-12-29)
 - [**ashmerra/wehavephones#73**](https://github.com/ashmerra/wehavephones/pull/73): gpu_image: release AHardwareBuffer ref on createImageKHR success ([cherry-picked `1e47fed`](https://github.com/ashmerra/wehavephones/commit/1e47fed746870071be399f62d7d200a63af22e59), 2026-12-29)
 - [**GoKubar/Vesktop#1**](https://github.com/GoKubar/Vesktop/pull/1): Osascript for window IDs for per-app stream audio (2026-12-28)
 - [**joshuathompson/baton#30**](https://github.com/joshuathompson/baton/pull/30): Write the token config atomically so concurrent runs can't co... (2026-12-15)
 - [**AngelKrak/adb-qc#14**](https://github.com/AngelKrak/adb-qc/pull/14): [Minor] - Fixes inconsistency where adb discovery on macOS wo... (2026-12-11)
-- [**Jgamrot/yharnam-pc#111**](https://github.com/Jgamrot/yharnam-pc/pull/111): Co-op: Fix co-op failing with custom Tailscale path (2026-10-22)
 
 </td>
 <td valign="top" width="50%">
 
-#### Open / waiting (12 across 8 repos)
+#### Open / waiting (14 across 7 repos)
 
-- [**StevenMXZ/Winlator-Ludashi#845**](https://github.com/StevenMXZ/Winlator-Ludashi/pull/845): vulkan: release JNI refs, UTF strings, and handles in GPU probes (2026-12-28)
+- [**brunodev85/winlator-app#160**](https://github.com/brunodev85/winlator-app/pull/160): input: add optional two-finger scroll and pinch-to-zoom gestures (2026-12-30)
 - [**The412Banner/Bannerlator#716**](https://github.com/The412Banner/Bannerlator/pull/716): input: handle digital-only L2/R2 trigger key events (2026-12-28)
 - [**HansKristian-Work/vkd3d-proton#3591**](https://github.com/HansKristian-Work/vkd3d-proton/pull/3591): vkd3d: Disable tiler_suspend_resume on PowerVR proprietary dr... (2026-12-19)
 - [**EsotericSoftware/spine-runtimes#3226**](https://github.com/EsotericSoftware/spine-runtimes/pull/3226): [godot] Avoid mesh_get_surface() GPU readback on GDExtension... (2026-12-19)
-- [**brunodev85/winlator-app#137**](https://github.com/brunodev85/winlator-app/pull/137): vortek: protocol version in create-context hello and log unkn... (2026-12-17)
 - [**futomi/node-dns-sd#15**](https://github.com/futomi/node-dns-sd/pull/15): Keep discovery alive when an interface cannot send multicast (2026-12-06)
+- [**Kampfkarren/selene#693**](https://github.com/Kampfkarren/selene/pull/693): bad_string_escape: allow \x, \z and \u{} in every Lua version... (2026-11-20)
 
 </td>
 </tr>
@@ -55,9 +55,9 @@ Systems and AI engineer in Kitchener, ON. I work on local model inference, Andro
 **Closed by maintainer (1):** [nikitabobko/AeroSpace#2493](https://github.com/nikitabobko/AeroSpace/pull/2493): Detect on-disk updates and offer menu bar restart (closed by @nikitabobko, 2026-12-24)
 
 <details>
-<summary>Full upstream ledger: 17 landed (1 cherry-picked), 12 open, 1 closed by maintainer, 4 external issues (8 excluded in drops.json)</summary>
+<summary>Full upstream ledger: 19 landed (1 cherry-picked), 14 open, 1 closed by maintainer, 4 external issues (8 excluded in drops.json)</summary>
 
-#### Landed PRs by repo (17)
+#### Landed PRs by repo (19)
 
 - **[brunodev85/winlator-app](https://github.com/brunodev85/winlator-app)** (8)
   - [#152](https://github.com/brunodev85/winlator-app/pull/152): app: add Create Shortcut to Container File Manager (2026-12-29)
@@ -72,6 +72,9 @@ Systems and AI engineer in Kitchener, ON. I work on local model inference, Andro
   - [#14](https://github.com/AngelKrak/adb-qc/pull/14): [Minor] - Fixes inconsistency where adb discovery on macOS works from 10:00 to 24:00, but not from 00:00 to 10:00 (2026-12-11)
   - [#11](https://github.com/AngelKrak/adb-qc/pull/11): Prefer the phone's Tailscale address when it is a tailnet peer (2026-12-09)
   - [#10](https://github.com/AngelKrak/adb-qc/pull/10): Support macOS Local Network restrictions in pairing and connecting (2026-12-09)
+- **[StevenMXZ/Winlator-Ludashi](https://github.com/StevenMXZ/Winlator-Ludashi)** (2)
+  - [#845](https://github.com/StevenMXZ/Winlator-Ludashi/pull/845): vulkan: release JNI refs, UTF strings, and handles in GPU probes (2026-12-30)
+  - [#844](https://github.com/StevenMXZ/Winlator-Ludashi/pull/844): input: route mapped controller motion events to InputControlsView (2026-12-30)
 - **[joshuathompson/baton](https://github.com/joshuathompson/baton)** (2)
   - [#30](https://github.com/joshuathompson/baton/pull/30): Write the token config atomically so concurrent runs can't corrupt it (2026-12-15)
   - [#29](https://github.com/joshuathompson/baton/pull/29): [FIX] Replaced instances of 'localhost' with '127.0.0.1' in order to match new Spotify API security requirements - without this, the usual workflow won't run (2026-04-01)
@@ -84,7 +87,7 @@ Systems and AI engineer in Kitchener, ON. I work on local model inference, Andro
 - **[gennaro-tedesco/zathuraconf](https://github.com/gennaro-tedesco/zathuraconf)** (1)
   - [#11](https://github.com/gennaro-tedesco/zathuraconf/pull/11): Added trivial note for slight hiccup one may face if new to go packages (2025-07-30)
 
-#### All open PRs (12)
+#### All open PRs (14)
 
 - [kawre/leetcode.nvim#237](https://github.com/kawre/leetcode.nvim/pull/237): fix(ui): rename _buf_destory to _buf_destroy (opened 2026-10-26)
 - [Kampfkarren/selene#693](https://github.com/Kampfkarren/selene/pull/693): bad_string_escape: allow \x, \z and \u{} in every Lua version that has them (opened 2026-11-20)
@@ -96,8 +99,10 @@ Systems and AI engineer in Kitchener, ON. I work on local model inference, Andro
 - [The412Banner/Bannerlator#714](https://github.com/The412Banner/Bannerlator/pull/714): vulkan: release JNI local refs in enumerateExtensions (opened 2026-12-28)
 - [The412Banner/Bannerlator#715](https://github.com/The412Banner/Bannerlator/pull/715): input: treat L2/R2 trigger axes as pressed in GamepadState.isPressed (opened 2026-12-28)
 - [The412Banner/Bannerlator#716](https://github.com/The412Banner/Bannerlator/pull/716): input: handle digital-only L2/R2 trigger key events (opened 2026-12-28)
-- [StevenMXZ/Winlator-Ludashi#844](https://github.com/StevenMXZ/Winlator-Ludashi/pull/844): input: route mapped controller motion events to InputControlsView (opened 2026-12-28)
-- [StevenMXZ/Winlator-Ludashi#845](https://github.com/StevenMXZ/Winlator-Ludashi/pull/845): vulkan: release JNI refs, UTF strings, and handles in GPU probes (opened 2026-12-28)
+- [brunodev85/winlator-app#155](https://github.com/brunodev85/winlator-app/pull/155): xserver: fix external keyboard Num Lock and keypad keysym mapping (opened 2026-12-30)
+- [brunodev85/winlator-app#156](https://github.com/brunodev85/winlator-app/pull/156): input: add KEY_GRAVE binding to Input Controls (opened 2026-12-30)
+- [brunodev85/winlator-app#157](https://github.com/brunodev85/winlator-app/pull/157): box64: update BOX64_DYNAREC_CALLRET default and Performance preset to 2 (opened 2026-12-30)
+- [brunodev85/winlator-app#160](https://github.com/brunodev85/winlator-app/pull/160) [draft]: input: add optional two-finger scroll and pinch-to-zoom gestures (opened 2026-12-30)
 
 #### External issues filed (4)
 
