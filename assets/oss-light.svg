@@ -14,28 +14,28 @@
   </g>
   <rect x="0.5" y="0.5" width="839" height="227" rx="8" fill="none" stroke="#d0d7de" stroke-width="1"/>
   <text x="24" y="25" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="600" fill="#1f2328">danyshs / upstream prs</text>
-  <text x="816" y="25" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" fill="#59636e">last activity 2026-12-30</text>
-  <text x="24" y="58" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" font-weight="600" fill="#1f2328">34 upstream PRs across 15 repos</text>
+  <text x="816" y="25" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" fill="#59636e">last activity 2026-12-31</text>
+  <text x="24" y="58" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" font-weight="600" fill="#1f2328">36 upstream PRs across 15 repos</text>
   <rect x="24" y="68" width="792" height="10" rx="5" fill="#eaeef2"/>
   <g clip-path="url(#bar-clip)">
-    <rect x="24" y="68" width="443" height="10" fill="#1a7f37"/>
-    <rect x="467" y="68" width="326" height="10" fill="#9a6700"/>
-    <rect x="793" y="68" width="23" height="10" fill="#cf222e"/>
+    <rect x="24" y="68" width="440" height="10" fill="#1a7f37"/>
+    <rect x="464" y="68" width="330" height="10" fill="#9a6700"/>
+    <rect x="794" y="68" width="22" height="10" fill="#cf222e"/>
   </g>
   <circle cx="28" cy="92" r="4" fill="#1a7f37"/>
-  <text x="38" y="96" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#1f2328">19 landed</text>
+  <text x="38" y="96" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#1f2328">20 landed</text>
   <circle cx="154" cy="92" r="4" fill="#9a6700"/>
-  <text x="164" y="96" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#1f2328">14 open</text>
+  <text x="164" y="96" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#1f2328">15 open</text>
   <circle cx="260" cy="92" r="4" fill="#cf222e"/>
   <text x="270" y="96" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#1f2328">1 closed by maintainer</text>
   <line x1="24" y1="110" x2="816" y2="110" stroke="#d8dee4" stroke-width="1"/>
   <line x1="420" y1="122" x2="420" y2="190" stroke="#d8dee4" stroke-width="1"/>
   <text x="24" y="136" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#59636e">Landed / opened PRs</text>
-  <text x="396" y="136" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="600" fill="#1f2328">19 / 34</text>
+  <text x="396" y="136" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="600" fill="#1f2328">20 / 36</text>
   <text x="24" y="160" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#59636e">External repos</text>
   <text x="396" y="160" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="600" fill="#1f2328">15 touched (8 landed)</text>
   <text x="24" y="184" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#59636e">Median time to land</text>
-  <text x="396" y="184" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="600" fill="#1f2328">2.7d</text>
+  <text x="396" y="184" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="600" fill="#1f2328">2.6d</text>
   <text x="444" y="136" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#59636e">Oldest open PR</text>
   <text x="816" y="136" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="600" fill="#1f2328">2026-10-26 (leetcode.nvim#237)</text>
   <text x="444" y="160" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#59636e">Closed by maintainer</text>
