@@ -29,7 +29,7 @@ def _make_pr(
     comments: list[tuple[str, str]] | None = None,
     reviews: list[tuple[str, str]] | None = None,
     is_draft: bool = False,
-    commits: list[tuple[str, str]] | None = None,
+    commits: list[tuple[str, str] | tuple[str, str, str]] | None = None,
 ) -> dict[str, object]:
     timeline = (
         [{"actor": {"login": closed_by}, "createdAt": closed_at or created_at}]
@@ -64,8 +64,14 @@ def _make_pr(
         },
         "commits": {
             "nodes": [
-                {"commit": {"oid": oid, "messageHeadline": msg}}
-                for oid, msg in (commits or [])
+                {
+                    "commit": {
+                        "oid": item[0],
+                        "messageHeadline": item[1],
+                        "authoredDate": item[2] if len(item) > 2 else "",
+                    }
+                }
+                for item in (commits or [])
             ]
         },
     }
@@ -523,6 +529,107 @@ class UpdateOssTests(unittest.TestCase):
             {"exempt_co_owned_repo": 2, "pre_review_self_close": 1},
         )
         self.assertNotIn("OpenManic", update_oss.render_markdown(res))
+
+    def test_cherry_pick_matches_reworded_commit_by_authored_date(self) -> None:
+        raw_prs = [
+            _make_pr(
+                "ash",
+                "phones",
+                75,
+                "CLOSED",
+                "2026-12-30T22:10:49Z",
+                closed_at="2026-12-31T20:44:02Z",
+                closed_by="ash",
+                title="Add stick directional tolerance and floating stick area settings",
+                commits=[
+                    (
+                        "9c2e127000000000000000000000000000000000",
+                        "Add configurable stick directional tolerance and floating stick area",
+                        "2026-12-30T14:56:03Z",
+                    )
+                ],
+            ),
+            # Second closed PR in same repo with identical authoredDate must not double-claim c566a75.
+            _make_pr(
+                "ash",
+                "phones",
+                76,
+                "CLOSED",
+                "2026-12-30T22:20:00Z",
+                closed_at="2026-12-31T20:45:00Z",
+                closed_by="ash",
+                title="Duplicate PR attempt",
+                commits=[
+                    (
+                        "9c2e127111111111111111111111111111111111",
+                        "Unrelated headline",
+                        "2026-12-30T14:56:03Z",
+                    )
+                ],
+            ),
+            # Merged PR whose authoredDate must not be stolen by a closed retry PR.
+            _make_pr(
+                "ash",
+                "phones",
+                60,
+                "MERGED",
+                "2026-12-20T00:00:00Z",
+                merged_at="2026-12-21T00:00:00Z",
+                title="Merged base fix",
+                commits=[
+                    (
+                        "1111111111111111111111111111111111111111",
+                        "Merged base fix",
+                        "2026-12-19T12:00:00Z",
+                    )
+                ],
+            ),
+            _make_pr(
+                "ash",
+                "phones",
+                61,
+                "CLOSED",
+                "2026-12-20T00:00:00Z",
+                closed_at="2026-12-21T01:00:00Z",
+                closed_by="ash",
+                title="Retry with different title",
+                commits=[
+                    (
+                        "2222222222222222222222222222222222222222",
+                        "Retry with different title",
+                        "2026-12-19T12:00:00Z",
+                    )
+                ],
+            ),
+        ]
+        repo_commits: dict[str, list[dict[str, object]]] = {
+            "ash/phones": [
+                {
+                    "oid": "c566a75000000000000000000000000000000000",
+                    "abbreviatedOid": "c566a75",
+                    "messageHeadline": "Add configurable floating stick area",
+                    "authoredDate": "2026-12-30T14:56:03Z",
+                    "committedDate": "2026-12-31T05:03:05Z",
+                    "url": "https://github.com/ash/phones/commit/c566a75",
+                },
+                {
+                    "oid": "3333333333333333333333333333333333333333",
+                    "abbreviatedOid": "3333333",
+                    "messageHeadline": "Completely reworded merged commit",
+                    "authoredDate": "2026-12-19T12:00:00Z",
+                    "committedDate": "2026-12-21T00:00:00Z",
+                    "url": "https://github.com/ash/phones/commit/3333333",
+                },
+            ]
+        }
+
+        res = update_oss.classify_oss(raw_prs, [], "danyshs", repo_commits)
+        self.assertEqual(res.summary.merged_count, 2)
+        self.assertEqual(res.summary.cherry_picked_count, 1)
+        self.assertEqual(res.summary.declined_count, 2)
+        self.assertEqual(res.merged[0].number, 75)
+        self.assertEqual(res.merged[0].cherry_picked_sha, "c566a75")
+        self.assertEqual([p.number for p in res.declined], [76, 61])
 
 
 if __name__ == "__main__":

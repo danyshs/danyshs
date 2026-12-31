@@ -87,7 +87,7 @@ query($login: String!, $cursor: String) {
         }
         commits(first: 20) {
           nodes {
-            commit { oid messageHeadline }
+            commit { oid messageHeadline authoredDate }
           }
         }
       }
@@ -115,6 +115,7 @@ query($owner: String!, $name: String!, $uid: ID!) {
               oid
               abbreviatedOid
               messageHeadline
+              authoredDate
               committedDate
               url
             }
@@ -369,6 +370,7 @@ def _pr_commit_nodes(pr: dict[str, Any]) -> list[dict[str, str]]:
             {
                 "oid": str(commit.get("oid") or ""),
                 "headline": str(commit.get("messageHeadline") or ""),
+                "authoredDate": str(commit.get("authoredDate") or ""),
             }
         )
     return out
@@ -387,31 +389,45 @@ def _find_cherry_pick_match(
     repo_commits: dict[str, list[dict[str, Any]]],
     merged_oids: set[str],
     merged_headlines: set[str],
+    merged_authored_dates: set[str],
+    claimed_oids: set[str],
 ) -> dict[str, str] | None:
     commits = repo_commits.get(repo_name) or []
     if not commits:
         return None
+    pr_commits = _pr_commit_nodes(pr)
     candidate_headlines = {
-        _norm_headline(c["headline"]) for c in _pr_commit_nodes(pr) if c["headline"]
+        _norm_headline(c["headline"]) for c in pr_commits if c["headline"]
+    }
+    candidate_authored_dates = {
+        c["authoredDate"] for c in pr_commits if c["authoredDate"]
     }
     title = str(pr.get("title") or "").strip()
     if title:
         candidate_headlines.add(_norm_headline(title))
-    if not candidate_headlines:
+    if not candidate_headlines and not candidate_authored_dates:
         return None
     earliest = created_dt - timedelta(days=1)
     for commit in commits:
         oid = str(commit.get("oid") or "")
         headline = _norm_headline(str(commit.get("messageHeadline") or ""))
-        if not oid or not headline:
+        authored_date = str(commit.get("authoredDate") or "")
+        if not oid:
             continue
-        if oid in merged_oids or headline in merged_headlines:
+        if oid in merged_oids or oid in claimed_oids:
+            continue
+        if headline and headline in merged_headlines:
+            continue
+        if authored_date and authored_date in merged_authored_dates:
             continue
         committed_date = str(commit.get("committedDate") or "")
-        if not committed_date:
+        if not committed_date or _parse_iso(committed_date) < earliest:
             continue
-        if headline in candidate_headlines and _parse_iso(committed_date) >= earliest:
+        date_match = bool(authored_date and authored_date in candidate_authored_dates)
+        headline_match = bool(headline and headline in candidate_headlines)
+        if date_match or headline_match:
             return {
+                "oid": oid,
                 "abbreviatedOid": str(commit.get("abbreviatedOid") or oid[:7]),
                 "committedDate": committed_date,
                 "url": str(commit.get("url") or ""),
@@ -496,6 +512,8 @@ def classify_oss(
     merge_hours_list: list[float] = []
     merged_oids_by_repo: dict[str, set[str]] = defaultdict(set)
     merged_headlines_by_repo: dict[str, set[str]] = defaultdict(set)
+    merged_authored_dates_by_repo: dict[str, set[str]] = defaultdict(set)
+    claimed_oids_by_repo: dict[str, set[str]] = defaultdict(set)
     closed_candidates: list[
         tuple[dict[str, Any], str, int, str, str, str, datetime]
     ] = []
@@ -540,6 +558,8 @@ def classify_oss(
                     merged_headlines_by_repo[repo_name].add(
                         _norm_headline(c["headline"])
                     )
+                if c["authoredDate"]:
+                    merged_authored_dates_by_repo[repo_name].add(c["authoredDate"])
             if title:
                 merged_headlines_by_repo[repo_name].add(_norm_headline(title))
             merged.append(
@@ -590,8 +610,11 @@ def classify_oss(
                 commits_map,
                 merged_oids_by_repo[repo_name],
                 merged_headlines_by_repo[repo_name],
+                merged_authored_dates_by_repo[repo_name],
+                claimed_oids_by_repo[repo_name],
             )
             if match is not None:
+                claimed_oids_by_repo[repo_name].add(match["oid"])
                 landed_at = match["committedDate"]
                 hours = (_parse_iso(landed_at) - created_dt).total_seconds() / 3600.0
                 hours = max(0.0, hours)
